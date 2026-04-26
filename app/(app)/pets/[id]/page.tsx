@@ -3,12 +3,40 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Camera, Edit, Calendar, TrendingUp, Apple, Scale, Activity } from "lucide-react";
+import { ArrowLeft, Camera, Edit, Calendar, TrendingUp, Apple, Scale, Activity, Plus, Check, MoreVertical, Trash2, Droplet, ThermometerSun, ClipboardList } from "lucide-react";
+import { AddTaskModal } from "@/components/AddTaskModal";
 
 export default function PetDetail() {
   const { id } = useParams<{ id: string }>();
   void id;
-  const [activeTab, setActiveTab] = useState<"calendar" | "growth" | "records">("calendar");
+  const [activeTab, setActiveTab] = useState<"calendar" | "growth" | "records" | "tasks">("tasks");
+  const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
+  const [showMenuId, setShowMenuId] = useState<number | null>(null);
+  const [tasks, setTasks] = useState([
+    { id: 1, icon: Apple, label: "피딩", time: "오후 8:00", urgent: true, completed: false, repeat: "2일마다" },
+    { id: 2, icon: Droplet, label: "물그릇 교체", time: "오전 10:00", urgent: false, completed: true, repeat: "매일" },
+    { id: 3, icon: ThermometerSun, label: "온습도 체크", time: "오전 9:00", urgent: false, completed: false, repeat: "매일" },
+  ]);
+
+  const toggleTask = (taskId: number) => {
+    setTasks(tasks.map((task) =>
+      task.id === taskId ? { ...task, completed: !task.completed } : task
+    ));
+  };
+
+  const addTask = (newTask: any) => {
+    const task = {
+      id: Date.now(),
+      ...newTask,
+      completed: false,
+    };
+    setTasks([...tasks, task]);
+  };
+
+  const deleteTask = (taskId: number) => {
+    setTasks(tasks.filter((task) => task.id !== taskId));
+    setShowMenuId(null);
+  };
 
   const calendarDays = Array.from({ length: 30 }, (_, i) => {
     const hasRecord = Math.random() > 0.6;
@@ -101,12 +129,21 @@ export default function PetDetail() {
             성장 그래프
           </button>
           <button
+            onClick={() => setActiveTab("tasks")}
+            className={`flex-1 py-2 rounded-lg transition-colors ${
+              activeTab === "tasks" ? "bg-[#4A7C59] text-white" : "text-[#718096] hover:bg-[#F5F7F3]"
+            }`}
+          >
+            <ClipboardList className="w-4 h-4 inline-block mr-1" />
+            할 일
+          </button>
+          <button
             onClick={() => setActiveTab("records")}
             className={`flex-1 py-2 rounded-lg transition-colors ${
               activeTab === "records" ? "bg-[#4A7C59] text-white" : "text-[#718096] hover:bg-[#F5F7F3]"
             }`}
           >
-            기록 일지
+            기록
           </button>
         </div>
       </div>
@@ -192,6 +229,106 @@ export default function PetDetail() {
           </div>
         )}
 
+        {activeTab === "tasks" && (
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-[#2D3748]">버터스의 할 일</h3>
+              <button
+                onClick={() => setIsAddTaskOpen(true)}
+                className="flex items-center gap-1 text-sm text-[#4A7C59] font-medium hover:bg-[#E8F5EC] px-3 py-1.5 rounded-lg transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                추가
+              </button>
+            </div>
+            <div className="space-y-3">
+              {tasks.map((task) => {
+                const Icon = task.icon;
+                return (
+                  <div
+                    key={task.id}
+                    className={`bg-white rounded-xl p-4 flex items-center gap-3 shadow-sm border transition-all relative ${
+                      task.completed ? "border-[#4A7C59] bg-[#F5F9F7]" : "border-[#E5E7E3]"
+                    }`}
+                  >
+                    <button
+                      onClick={() => toggleTask(task.id)}
+                      className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
+                        task.completed
+                          ? "bg-[#4A7C59] border-[#4A7C59]"
+                          : "border-[#D1D5DB] hover:border-[#4A7C59]"
+                      }`}
+                    >
+                      {task.completed && <Check className="w-4 h-4 text-white" strokeWidth={3} />}
+                    </button>
+
+                    <div className={`p-2 rounded-lg ${task.urgent && !task.completed ? "bg-[#FFE8E8]" : "bg-[#E8F5EC]"}`}>
+                      <Icon className={`w-5 h-5 ${task.urgent && !task.completed ? "text-[#E53E3E]" : "text-[#4A7C59]"}`} />
+                    </div>
+
+                    <div className="flex-1">
+                      <p className={`font-medium transition-all ${
+                        task.completed ? "text-[#9CA3AF] line-through" : "text-[#2D3748]"
+                      }`}>
+                        {task.label}
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm text-[#718096]">{task.time}</p>
+                        {task.repeat && (
+                          <>
+                            <span className="text-[#D1D5DB]">·</span>
+                            <span className="text-xs text-[#9CA3AF]">{task.repeat}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    {task.urgent && !task.completed && (
+                      <span className="text-xs bg-[#E53E3E] text-white px-2 py-1 rounded-full">
+                        urgent
+                      </span>
+                    )}
+
+                    <div className="relative">
+                      <button
+                        onClick={() => setShowMenuId(showMenuId === task.id ? null : task.id)}
+                        className="p-1 hover:bg-[#F5F7F3] rounded-lg transition-colors"
+                      >
+                        <MoreVertical className="w-4 h-4 text-[#9CA3AF]" />
+                      </button>
+
+                      {showMenuId === task.id && (
+                        <>
+                          <div
+                            className="fixed inset-0 z-10"
+                            onClick={() => setShowMenuId(null)}
+                          />
+                          <div className="absolute right-0 top-8 bg-white rounded-lg shadow-lg border border-[#E5E7E3] py-1 z-20 min-w-[120px]">
+                            <button
+                              onClick={() => deleteTask(task.id)}
+                              className="w-full flex items-center gap-2 px-4 py-2 text-sm text-[#E53E3E] hover:bg-[#FFE8E8] transition-colors"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                              삭제
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+              {tasks.length === 0 && (
+                <div className="text-center py-12 text-[#9CA3AF]">
+                  <ClipboardList className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                  <p>등록된 할 일이 없습니다</p>
+                  <p className="text-sm mt-1">버터스만의 루틴을 추가해보세요</p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {activeTab === "records" && (
           <div className="space-y-3">
             {recentRecords.map((record, idx) => {
@@ -220,6 +357,12 @@ export default function PetDetail() {
       <button className="fixed bottom-24 right-6 bg-[#4A7C59] text-white rounded-full p-5 shadow-lg hover:bg-[#3D6849] transition-colors">
         <Camera className="w-7 h-7" />
       </button>
+
+      <AddTaskModal
+        isOpen={isAddTaskOpen}
+        onClose={() => setIsAddTaskOpen(false)}
+        onAdd={addTask}
+      />
     </div>
   );
 }
