@@ -21,7 +21,7 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body>
-        <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-sand-50 shadow-sm">
+        <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-background shadow-sm">
           {children}
         </div>
       </body>
