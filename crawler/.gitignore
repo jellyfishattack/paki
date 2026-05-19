@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.cache/
+
+# 데이터 산출물 (크롤링 결과는 별도로 공유)
+data/*.csv
+data/*.log
